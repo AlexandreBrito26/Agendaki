@@ -7,19 +7,36 @@ Mini-SaaS de agendamentos para pequenos negócios (barbearias, salões, estúdio
 | Camada | Tecnologia |
 | --- | --- |
 | Frontend | React + TypeScript (Vite), SCSS |
-| Backend | Java 21 + Spring Boot 3 (Web, Data JPA, Security, Validation) |
-| Banco | PostgreSQL |
+| API no ar | TypeScript no Cloudflare Workers (`frontend/worker`) |
+| API original | Java 21 + Spring Boot 3 (Web, Data JPA, Security, Validation) (`backend`) |
+| Banco | PostgreSQL (Neon) |
 | Auth | JWT (dono do negócio) |
-| Deploy | Um container Docker só (API + front embutido) + PostgreSQL no Render |
+| Deploy | Cloudflare Workers (front + API) + Neon |
 
 ## Estrutura
 
 ```
 agendaki/
-├── backend/        # API Spring Boot
-├── frontend/       # React + TypeScript (criar com Vite)
+├── backend/        # API original em Spring Boot + migrações do banco
+├── frontend/       # React + TypeScript (Vite)
+│   └── worker/     # API em TypeScript (Cloudflare Workers), a que está no ar
 ├── docs/           # modelo de dados e decisões
 └── README.md
+```
+
+## Duas versões da API
+
+A API nasceu em Java/Spring Boot e foi portada para TypeScript para rodar de graça no Cloudflare Workers, sem o tempo de espera de um servidor que dorme. As rotas e regras são as mesmas. Diferenças da versão no Workers:
+
+- O banco guarda só o **hash (SHA-256) do token** do link do cliente. A versão em Java ainda guarda o token puro, então as duas não devem usar o mesmo banco.
+- O bcrypt da senha roda no PostgreSQL (`pgcrypto`).
+- Ainda **não envia e-mails** (confirmação e lembrete).
+
+Testes (precisa de um PostgreSQL local; cria e apaga um banco temporário):
+
+```bash
+cd frontend && npm install
+TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/postgres npm run test:api
 ```
 
 ## Escopo do MVP
@@ -128,7 +145,9 @@ mvn test    # unitários + BookingFlowTest (precisa de Docker: sobe um PostgreSQ
 
 ## Deploy
 
-Passo a passo completo: [docs/DEPLOY.md](docs/DEPLOY.md).
+No ar: Cloudflare Workers + Neon. Passo a passo: [docs/DEPLOY.md](docs/DEPLOY.md).
+
+**Alternativa: versão em Java no Render**
 
 1. **Tudo no Render:** `render.yaml` na raiz é um Blueprint (New → Blueprint). O `Dockerfile` da raiz builda o front (Vite), embute o resultado na API Spring Boot e sobe um container só, junto com o PostgreSQL. Não precisa de Vercel, `VITE_API_URL` nem CORS: front e API ficam no mesmo domínio.
 2. Preencha `PUBLIC_URL` com a URL do próprio app no Render (só é usada nos links dos e-mails).

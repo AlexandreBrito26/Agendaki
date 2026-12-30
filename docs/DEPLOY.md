@@ -1,4 +1,17 @@
-# Checklist de deploy
+# Deploy no Cloudflare + Neon (versão no ar)
+
+1. **Banco:** crie um projeto no [Neon](https://neon.com) na região mais perto dos usuários (São Paulo) e rode, em ordem, os arquivos de `backend/src/main/resources/db/migration/` no SQL Editor.
+2. **Cloudflare:** Workers & Pages → Create → importar o repositório. Nome `agendaki`, diretório raiz `frontend`, build `npm run build`, deploy `npx wrangler deploy`.
+3. **Segredos:** no Worker, Settings → Variables and Secrets, tipo **Secret**:
+   - `DATABASE_URL`: a connection string do Neon
+   - `JWT_SECRET`: texto aleatório com 32 caracteres ou mais
+4. Abra a URL, crie a conta em `/cadastro` e faça um agendamento de teste em `/seu-slug`.
+
+Cada push na `main` publica de novo.
+
+---
+
+# Alternativa: versão em Java no Render
 
 O app inteiro (API + front) sobe em **um container só** no Render, com PostgreSQL. A Vercel é opcional e também não precisa de variável no front: o front é servido pela própria API e chama `/api` no mesmo domínio (sem CORS).
 

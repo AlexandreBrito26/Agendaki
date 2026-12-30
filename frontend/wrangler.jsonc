@@ -1,8 +1,9 @@
 {
-  // Front no Cloudflare Workers (arquivos estáticos) + /api repassado para o Render.
+  // App inteiro no Cloudflare Workers: front (arquivos estáticos) + API (worker/) com o banco no Neon.
+  // Segredos (não ficam aqui): DATABASE_URL e JWT_SECRET, em Settings → Variables and Secrets.
   "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
   "name": "agendaki",
-  "main": "worker/index.js",
+  "main": "worker/index.ts",
   "compatibility_date": "2026-10-01",
   "assets": {
     "directory": "./dist",
@@ -10,8 +11,5 @@
     "not_found_handling": "single-page-application",
     "run_worker_first": ["/api/*"]
   },
-  "vars": {
-    // URL real da API no Render (a mesma do vercel.json)
-    "API_ORIGIN": "https://agendaki-3rp3.onrender.com"
-  }
+  "observability": { "enabled": true }
 }
